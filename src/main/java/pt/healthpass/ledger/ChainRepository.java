@@ -70,6 +70,9 @@ public class ChainRepository {
         Path temporario = null;
         try {
             if (diretorio != null) Files.createDirectories(diretorio);
+            // Escreve primeiro num temporário e troca o destino no fim; assim
+            // uma interrupção durante a escrita não deixa metade do JSON como
+            // se fosse a cadeia válida.
             temporario = Files.createTempFile(diretorio, destino.getFileName().toString(), ".tmp");
             Files.writeString(temporario, CanonicalSerializer.paraJson(cadeia), StandardCharsets.UTF_8);
             try {

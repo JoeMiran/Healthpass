@@ -80,6 +80,8 @@ public class MerkleTree {
         List<String> nivel = new ArrayList<>(folhas);
         int posicao = indice;
         while (nivel.size() > 1) {
+            // Guarda o hash irmão em cada nível. Se o nível tiver quantidade
+            // ímpar, proximoNivel duplica o último elemento de forma estável.
             int irmao = (posicao % 2 == 0) ? Math.min(posicao + 1, nivel.size() - 1) : posicao - 1;
             prova.add(nivel.get(irmao));
             nivel = proximoNivel(nivel);
@@ -100,6 +102,8 @@ public class MerkleTree {
         while (quantidade > 1) {
             if (nivelProva >= prova.size() || prova.get(nivelProva) == null) return false;
             String irmao = prova.get(nivelProva++);
+            // A ordem importa: esquerda+direita e direita+esquerda produzem
+            // hashes diferentes. O índice informa de que lado fica o irmão.
             atual = (posicao % 2 == 0)
                     ? HashUtil.hash(atual + irmao)
                     : HashUtil.hash(irmao + atual);

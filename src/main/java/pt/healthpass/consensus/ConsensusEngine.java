@@ -66,6 +66,8 @@ public class ConsensusEngine {
     public BlockProposal propor(Blockchain blockchain) {
         Objects.requireNonNull(blockchain, "blockchain obrigatória");
         if (!blockchain.validarCadeia()) throw new IllegalStateException("Cadeia local inválida");
+        // A escolha determinística faz com que todos os nós saibam quem pode
+        // propor a próxima altura sem depender de um coordenador central.
         DID proponente = proponenteParaAltura(blockchain.getAltura() + 1);
         Block bloco = blockchain.criarBlocoPendente(proponente.toString());
         return new BlockProposal(bloco, proponente);

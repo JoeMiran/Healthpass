@@ -52,6 +52,8 @@ mvn test
 
 ## Documentação
 
+- [Guia de estudo e defesa](docs/GUIA_ESTUDO_DEFESA.md): ordem recomendada
+  para ler os ficheiros, percurso principal e perguntas frequentes da defesa.
 - [Como executar e entender a aplicação](docs/COMO_FUNCIONA.md): tutorial de
   utilização passo a passo, o significado de cada separador e as diferenças
   entre a proposta do relatório e a demonstração atual.

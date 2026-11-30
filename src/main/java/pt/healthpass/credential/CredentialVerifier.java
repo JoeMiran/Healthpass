@@ -87,6 +87,8 @@ public class CredentialVerifier {
         } catch (RuntimeException e) {
             return new Resultado(false, false, false, false, false);
         }
+        // Cada condição é calculada separadamente para a interface explicar
+        // por que uma apresentação foi aceite ou rejeitada.
         var publicKey = identityService.getChavePublica(issuer);
         boolean autorizado = identityService.ehEmissorAutorizado(issuer) && publicKey != null;
 
@@ -115,6 +117,8 @@ public class CredentialVerifier {
                 }
             }
         }
+        // Comparar o hash do documento recebido com o hash da emissão liga
+        // a cópia off-chain à referência que foi confirmada na cadeia.
         boolean hashCorresponde = emissao != null
                 && emissao.credentialHash().equals(credencial.calcularHash())
                 && emissao.issuerDID().equals(credencial.getIssuerDID())

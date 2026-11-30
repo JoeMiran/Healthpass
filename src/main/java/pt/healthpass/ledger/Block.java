@@ -71,6 +71,8 @@ public class Block {
         this.previousHash = Objects.requireNonNull(previousHash, "previousHash obrigatorio");
         this.transactions = new ArrayList<>(Objects.requireNonNull(transactions, "transactions obrigatorias"));
         this.validatorId = Objects.requireNonNull(validatorId, "validatorId obrigatorio");
+        // A raiz de Merkle resume as transações; o hash do cabeçalho inclui
+        // essa raiz, ligando o bloco ao conteúdo sem concatenar todos os dados.
         this.merkleRoot = new MerkleTree(this.transactions).getRoot();
         this.hash = calcularHash();
     }

@@ -71,6 +71,8 @@ public class CredentialIssuer {
      */
     public String assinar(Credential credencial) {
         validarCampos(credencial);
+        // Retira qualquer assinatura anterior antes de serializar: uma
+        // assinatura não pode assinar a si própria.
         credencial.setSignature(null);
         byte[] dados = CanonicalSerializer.paraJsonSemAssinatura(credencial).getBytes(StandardCharsets.UTF_8);
         String assinatura = Base64.getEncoder().encodeToString(SignatureService.assinar(dados, chavePrivada));
@@ -101,6 +103,8 @@ public class CredentialIssuer {
             throw new IllegalArgumentException("DID titular não está registado na cadeia");
         }
         assinar(credencial);
+        // A referência on-chain liga o ID, os DIDs e o hash calculado sobre
+        // os campos da credencial. Os campos clínicos não entram no payload.
         CredentialTransactionData.Issuance registo = new CredentialTransactionData.Issuance(
                 credencial.getCredentialId(), credencial.getIssuerDID(), credencial.getHolderDID(),
                 credencial.calcularHash());

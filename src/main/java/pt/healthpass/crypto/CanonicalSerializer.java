@@ -35,6 +35,8 @@ import java.util.Objects;
 public final class CanonicalSerializer {
 
     private static final ObjectMapper MAPPER = JsonMapper.builder()
+            // A mesma instância e as mesmas regras produzem os mesmos bytes
+            // em cada nó; isso é essencial para comparar hashes e assinaturas.
             .enable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY)
             .enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)
             .serializationInclusion(JsonInclude.Include.ALWAYS)

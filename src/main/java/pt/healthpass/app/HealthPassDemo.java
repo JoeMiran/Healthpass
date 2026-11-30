@@ -58,6 +58,8 @@ public final class HealthPassDemo implements AutoCloseable {
 
     public HealthPassDemo(Path sessionsBase) {
         try {
+            // Cada execução recebe diretório próprio para que os testes e as
+            // demonstrações anteriores não sejam sobrescritos.
             sessionDirectory = createSessionDirectory(sessionsBase);
             issuerKeys = gerarParDeChaves();
             KeyPair holderKeys = gerarParDeChaves();
@@ -81,6 +83,8 @@ public final class HealthPassDemo implements AutoCloseable {
     }
 
     private void arrancarRede() throws Exception {
+        // Todos os nós partilham a lista de validadores, mas cada um recebe
+        // a sua própria cadeia e porta TCP: isso permite observar replicação.
         ValidatorRegistry registry = new ValidatorRegistry();
         for (DID did : VALIDATOR_DIDS) {
             KeyPair keys = gerarParDeChaves();
@@ -112,6 +116,8 @@ public final class HealthPassDemo implements AutoCloseable {
     }
 
     private void registarIdentidades(KeyPair holderKeys) {
+        // O registo é uma transação normal: primeiro entra na pool, depois é
+        // propagado e confirmado por um bloco via consenso.
         IdentityService service = new IdentityService(chains.get(0));
         service.registar(new Identity(ISSUER_DID, IdentityRole.ISSUER, issuerKeys.getPublic()), issuerKeys.getPrivate());
         service.registar(new Identity(HOLDER_DID, IdentityRole.HOLDER, holderKeys.getPublic()), holderKeys.getPrivate());
@@ -134,6 +140,9 @@ public final class HealthPassDemo implements AutoCloseable {
                 issued.plus(365, ChronoUnit.DAYS).toString(), vaccineCode.trim(),
                 date);
         IdentityService identityService = new IdentityService(chains.get(0));
+        // O emissor trabalha na cadeia do nó A. O documento completo fica
+        // no armazenamento off-chain; a transação enviada à rede contém só
+        // identificadores e o hash criptográfico do documento.
         CredentialIssuer issuer = new CredentialIssuer(ISSUER_DID, issuerKeys.getPrivate(), chains.get(0),
                 identityService, new OffChainCredentialStore(sessionDirectory.resolve("credentials")));
         issuer.emitir(credential);
@@ -177,6 +186,9 @@ public final class HealthPassDemo implements AutoCloseable {
 
     private void confirmarBloco() {
         if (chains.get(0).getPendentes().isEmpty()) return;
+        // A rotação do proponente depende da altura que será criada. Depois
+        // da proposta, esperamos tanto a inclusão como a convergência dos
+        // três nós para que a GUI só anuncie sucesso com réplicas alinhadas.
         int expectedHeight = chains.get(0).getAltura() + 1;
         DID leader = new ConsensusEngine(registry(), HealthPassConfig.QUORUM)
                 .proponenteParaAltura(expectedHeight);

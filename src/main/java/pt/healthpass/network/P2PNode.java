@@ -72,6 +72,9 @@ public class P2PNode implements AutoCloseable {
     public synchronized void arrancar() {
         if (running.get()) return;
         try {
+            // A thread de aceitação limita-se a receber sockets; cada socket
+            // é tratado num executor para que um peer lento não bloqueie os
+            // restantes peers.
             ServerSocket server = new ServerSocket();
             server.setReuseAddress(true);
             server.bind(new InetSocketAddress(config.getHost(), config.getPorta()));
@@ -144,6 +147,8 @@ public class P2PNode implements AutoCloseable {
 
     /** Trata uma mensagem recebida, ignorando mensagens repetidas ou malformadas. */
     public void tratarMensagem(NetworkMessage mensagem) {
+        // A marcação por ID impede que mensagens retransmitidas em ciclos
+        // P2P sejam processadas e propagadas indefinidamente.
         if (!mensagemValida(mensagem) || !marcarComoVista(mensagem.getId())) return;
         if (mensagem.getSender() != null) peerManager.adicionarPeer(mensagem.getSender());
         try {
@@ -205,6 +210,8 @@ public class P2PNode implements AutoCloseable {
     private void tratarHello(NetworkMessage mensagem) {
         PeerStatus remoto = CanonicalSerializer.deJson(mensagem.getPayload(), PeerStatus.class);
         PeerStatus local = statusLocal();
+        // A comparação da altura e do hash final deteta réplicas atrasadas ou
+        // com o mesmo tamanho mas com conteúdo divergente.
         if (remoto.height() > local.height()) {
             enviarPara(mensagem.getSender(), MessageType.GET_BLOCKS,
                     CanonicalSerializer.paraJson(new BlocksRequest(local.height() + 1)));
@@ -259,6 +266,8 @@ public class P2PNode implements AutoCloseable {
     }
 
     private void processarProposta(BlockProposal proposta) {
+        // Um nó só vota após validar a proposta contra a sua cópia local da
+        // cadeia. A chave privada usada abaixo nunca sai do processo local.
         if (consensusEngine == null || !consensusEngine.validarProposta(proposta, blockchain)) return;
         String hash = proposta.getBloco().getHash();
         proposals.putIfAbsent(hash, proposta);

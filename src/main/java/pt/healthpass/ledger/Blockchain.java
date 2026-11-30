@@ -74,6 +74,8 @@ public class Blockchain {
         Objects.requireNonNull(transacao, "transacao nao pode ser null");
         transacao.calcularHash(); // valida os campos obrigatórios
         String hash = transacao.calcularHash();
+        // O hash serve como identidade do conteúdo da transação. Evitamos
+        // propagar duas vezes algo já confirmado ou ainda pendente.
         boolean existeConfirmada = cadeia.stream().flatMap(b -> b.getTransactions().stream())
                 .anyMatch(t -> t.calcularHash().equals(hash));
         boolean existePendente = pendentes.stream().anyMatch(t -> t.calcularHash().equals(hash));
@@ -93,6 +95,9 @@ public class Blockchain {
                 || !anterior.getHash().equals(bloco.getPreviousHash())) {
             throw new IllegalArgumentException("Bloco invalido ou fora de sequência");
         }
+        // Guardamos primeiro a cadeia candidata. Só depois de persistir com
+        // sucesso alteramos o estado em memória, reduzindo divergências entre
+        // RAM e ficheiro se ocorrer um erro de escrita.
         List<Block> novaCadeia = new ArrayList<>(cadeia);
         novaCadeia.add(bloco);
         repositorio.guardar(novaCadeia);
