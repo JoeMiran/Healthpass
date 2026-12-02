@@ -1,0 +1,17 @@
+HealthPass — ficheiros de entrega
+
+Executável
+1. Instale Java 21 ou superior.
+2. Extraia o ficheiro ZIP.
+3. Entre na pasta Entrega_HealthPass e execute:
+   java -jar HealthPass.jar
+
+O comando abre a interface gráfica. Para usar a versão de terminal:
+   java -jar HealthPass.jar --cli
+
+Código-fonte
+O código Java está em src/. O pom.xml contém a configuração Maven.
+Para recompilar, com Maven 3.9 ou superior instalado, execute:
+   mvn package
+
+Use apenas dados fictícios nesta demonstração.

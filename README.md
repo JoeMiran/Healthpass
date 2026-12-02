@@ -34,6 +34,15 @@ pasta do projeto e execute:
 mvn exec:java -Dexec.mainClass=pt.healthpass.app.HealthPassApplication
 ```
 
+Para criar e executar o JAR autónomo (inclui as dependências):
+
+```bash
+mvn package
+java -jar target/healthpass-0.1.0-SNAPSHOT.jar
+```
+
+No modo sem interface gráfica, use `java -jar target/healthpass-0.1.0-SNAPSHOT.jar --cli`.
+
 Para iniciar a versão de terminal em vez da janela gráfica:
 
 ```bash
